@@ -1,675 +1,720 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-    <title>🧭 Charisse 方向大冒險</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
+    <title>🌈 Charisse 森林救動物</title>
     <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: linear-gradient(145deg, #fde9d0 0%, #f9d6b0 100%);
-            font-family: 'Comic Neue', 'Chalkboard SE', 'Segoe UI Emoji', 'Microsoft YaHei', cursive, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-        }
-
-        .game-container {
-            max-width: 600px;
-            width: 100%;
-            background: #fffbee;
-            border-radius: 64px 64px 56px 56px;
-            padding: 20px 20px 30px;
-            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.20), 0 6px 0 #dba87a, inset 0 1px 4px #fff9e6;
-            border: 3px solid #fbcb8a;
-            transition: all 0.2s;
-        }
-
-        /* ---- Header ---- */
-        .header {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            background: #ffdbb5;
-            padding: 8px 18px 8px 22px;
-            border-radius: 60px;
-            margin-bottom: 18px;
-            box-shadow: 0 4px 0 #c2875a;
-        }
-        .header h1 {
-            margin: 4px 0;
-            font-size: 1.5rem;
-            background: linear-gradient(135deg, #aa5d2b, #f5a34b);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            letter-spacing: 1px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .header h1 span {
-            font-size: 1.8rem;
-        }
-        .stats {
-            display: flex;
-            gap: 18px;
-            background: #4b2f1a;
-            padding: 5px 18px;
-            border-radius: 40px;
-            color: #ffe6b0;
-            font-weight: bold;
-            font-size: 1.2rem;
-            align-items: center;
-            box-shadow: inset 0 -2px 0 #2f1c0a;
-        }
-        .stats .num {
-            color: #ffd966;
-            font-size: 1.5rem;
-            min-width: 28px;
-            display: inline-block;
-            text-align: center;
-        }
-
-        /* ---- 地圖 ---- */
-        .map-wrapper {
-            background: #e5d5b8;
-            border-radius: 48px;
-            padding: 18px;
-            box-shadow: inset 0 -6px 0 #b39372, 0 8px 18px rgba(0,0,0,0.10);
-            margin-bottom: 16px;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-            aspect-ratio: 1 / 1;
-            background: #dcc29e;
-            border-radius: 32px;
-            padding: 8px;
-            box-shadow: inset 0 0 0 2px #b08864;
-        }
-        .cell {
-            background: #a8d08d;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.6rem;
-            box-shadow: inset 0 -4px 0 #6f9458, 0 2px 8px rgba(0,0,0,0.08);
-            transition: background 0.15s, transform 0.10s;
-            position: relative;
-            aspect-ratio: 1 / 1;
-        }
-        .cell-start {
-            background: #b5d9a0;
-            box-shadow: inset 0 -4px 0 #6f9458, 0 0 0 3px #f7d44a;
-        }
-        .cell-end {
-            background: #fce38a;
-            box-shadow: inset 0 -4px 0 #c7a34b, 0 0 0 3px #ffb347;
-            animation: glow-end 1.2s ease-in-out infinite alternate;
-        }
-        @keyframes glow-end {
-            0% { box-shadow: inset 0 -4px 0 #c7a34b, 0 0 0 3px #ffb347, 0 0 12px #f5c542; }
-            100% { box-shadow: inset 0 -4px 0 #c7a34b, 0 0 0 5px #ffa726, 0 0 24px #ffb347; }
-        }
-        .cell-charisse {
-            background: #ffd49c;
-            box-shadow: inset 0 -4px 0 #c2905e, 0 0 0 3px #ff8a5c;
-            transform: scale(0.96);
-            transition: transform 0.12s ease;
-        }
-        .cell-charisse .char-emoji {
-            animation: bob 0.8s ease-in-out infinite alternate;
-        }
-        @keyframes bob {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(-6px); }
-        }
-        .cell .end-icon {
-            font-size: 2.8rem;
-            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
-            animation: pulse-gift 1.5s ease-in-out infinite;
-        }
-        @keyframes pulse-gift {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.15); }
-            100% { transform: scale(1); }
-        }
-        .cell .flag-icon {
-            font-size: 2.0rem;
-            opacity: 0.7;
-        }
-
-        /* 移動方向反饋 */
-        .direction-feedback {
-            text-align: center;
-            font-size: 1.3rem;
-            font-weight: bold;
-            color: #693f1e;
-            background: #f2e1c7;
-            padding: 6px 12px;
-            border-radius: 40px;
-            margin: 6px 0 12px;
-            min-height: 3.2rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            box-shadow: inset 0 -2px 0 #bba78b;
-            letter-spacing: 1px;
-        }
-        .direction-feedback .dir-arrow {
-            font-size: 2rem;
-        }
-
-        /* ---- 控制區 (十字搖桿) ---- */
-        .controls {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 12px 0 10px;
-            gap: 6px;
-        }
-        .controls-row {
-            display: flex;
-            gap: 18px;
-            justify-content: center;
-        }
-        .dir-btn {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            border: none;
-            font-size: 2.2rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 8px 0 #a06b3e, 0 8px 18px rgba(0,0,0,0.18);
-            transition: all 0.06s linear;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: #f7dbb0;
-            color: #4d2f18;
-            touch-action: manipulation;
-            font-family: inherit;
-            line-height: 1.1;
-        }
-        .dir-btn:active {
-            transform: translateY(5px);
-            box-shadow: 0 3px 0 #a06b3e;
-        }
-        .dir-btn .dir-label {
-            font-size: 1.0rem;
-            opacity: 0.8;
-            font-weight: 600;
-        }
-        .dir-btn .dir-arrow {
-            font-size: 2.6rem;
-            line-height: 1;
-        }
+        * { box-sizing: border-box; user-select: none; }
+        body { margin: 0; min-height: 100vh; background: #c4e6f1; font-family: 'Comic Neue', 'Chalkboard SE', cursive, sans-serif; display: flex; justify-content: center; align-items: center; padding: 16px; }
+        .game-wrapper { width: 100%; max-width: 1200px; background: rgba(255,248,235,0.85); border-radius: 60px; padding: 20px 25px 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); backdrop-filter: blur(2px); border: 3px solid #f7d9aa; display: flex; flex-wrap: wrap; gap: 20px; position: relative; overflow: hidden; }
+        .cloud { position: absolute; font-size: 4rem; opacity: 0.2; pointer-events: none; z-index: 0; }
+        .cloud1 { top: 10px; left: 20px; transform: scale(1.5); }
+        .cloud2 { bottom: 10px; right: 30px; transform: scale(1.8); }
+        .map-section { flex: 4; min-width: 320px; position: relative; z-index: 1; }
+        .map-wrapper { background: #7cb06a; border-radius: 48px; padding: 12px; box-shadow: inset 0 -6px 0 #4f7a3e, 0 8px 18px rgba(0,0,0,0.12); position: relative; overflow: hidden; }
+        #mapArea { position: relative; width: 100%; aspect-ratio: 1 / 1; background: #8fc77a; border-radius: 36px; overflow: hidden; background-image: radial-gradient(circle at 10% 20%, #a8d88a 4px, transparent 4px), radial-gradient(circle at 80% 70%, #a8d88a 4px, transparent 4px), radial-gradient(circle at 40% 90%, #a8d88a 4px, transparent 4px); background-size: 50px 50px, 70px 70px, 60px 60px; background-position: 0 0, 20px 30px, 10px 10px; }
+        .grid-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(7, 1fr); gap: 2px; pointer-events: none; z-index: 1; }
+        .grid-cell { background: rgba(255,255,255,0.08); border-radius: 6px; position: relative; }
+        .grid-cell.obstacle { background: rgba(0,0,0,0.15); }
+        .grid-cell.start { background: rgba(255,215,0,0.2); border: 2px solid #f7d44a; }
+        .grid-cell.end { background: rgba(255,200,50,0.3); border: 2px solid #ffb347; animation: glow-cell 1.2s ease-in-out infinite alternate; }
+        @keyframes glow-cell { 0% { box-shadow: inset 0 0 10px rgba(255,215,0,0.3); } 100% { box-shadow: inset 0 0 20px rgba(255,200,0,0.6); } }
+        .grid-cell .obstacle-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2.2rem; pointer-events: none; }
+        .grid-cell .entity { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 2; }
+        .grid-cell .entity.character { width: 80%; height: 80%; }
+        .grid-cell .entity.animal { font-size: 2.6rem; animation: float 1.8s ease-in-out infinite alternate; }
+        @keyframes float { 0% { transform: translate(-50%, -50%) translateY(-4px); } 100% { transform: translate(-50%, -50%) translateY(4px); } }
+        .control-section { flex: 2; min-width: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #fcefd8; border-radius: 48px; padding: 20px 18px; box-shadow: inset 0 -4px 0 #d6b68c, 0 8px 18px rgba(0,0,0,0.08); position: relative; z-index: 1; gap: 10px; }
+        .control-title { font-size: 1.5rem; font-weight: bold; color: #5a3d24; background: #ffdbb5; padding: 4px 24px; border-radius: 40px; box-shadow: inset 0 -3px 0 #b58a5e; }
+        .step-display, .level-display { font-size: 1.2rem; background: #4b2f1a; padding: 4px 20px; border-radius: 40px; color: #ffe6b0; box-shadow: inset 0 -2px 0 #2f1c0a; }
+        .step-display span, .level-display span { color: #ffd966; font-size: 1.6rem; min-width: 30px; display: inline-block; text-align: center; }
+        .level-display { background: #e6c8a4; color: #4d2f1a; box-shadow: inset 0 -2px 0 #b88a5a; }
+        .controls { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 6px 0; }
+        .controls-row { display: flex; gap: 18px; justify-content: center; }
+        .dir-btn { width: 80px; height: 80px; border-radius: 50%; border: none; font-size: 2.2rem; font-weight: bold; cursor: pointer; box-shadow: 0 8px 0 #a06b3e, 0 8px 18px rgba(0,0,0,0.18); transition: all 0.06s linear; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f7dbb0; color: #4d2f18; touch-action: manipulation; font-family: inherit; line-height: 1.1; }
+        .dir-btn:active { transform: translateY(5px); box-shadow: 0 3px 0 #a06b3e; }
+        .dir-btn .dir-label { font-size: 0.8rem; opacity: 0.8; font-weight: 600; }
+        .dir-btn .dir-arrow { font-size: 2.6rem; line-height: 1; }
         .dir-north { background: #7ec8e3; box-shadow: 0 8px 0 #4994b0; color: #1a4050; }
         .dir-south { background: #f5a3a3; box-shadow: 0 8px 0 #bc6b6b; color: #601f1f; }
         .dir-west  { background: #f5c27b; box-shadow: 0 8px 0 #be904a; color: #5a3a10; }
         .dir-east  { background: #9fd69c; box-shadow: 0 8px 0 #61915e; color: #1d451a; }
-
-        .dir-btn .dir-sub {
-            font-size: 0.7rem;
-            opacity: 0.7;
-            margin-top: -2px;
-        }
-
-        /* ---- 重置按鈕 ---- */
-        .bottom-row {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 12px;
-            flex-wrap: wrap;
-        }
-        .reset-btn {
-            background: #f5bc70;
-            border: none;
-            font-weight: bold;
-            padding: 12px 32px;
-            border-radius: 60px;
-            font-size: 1.4rem;
-            cursor: pointer;
-            box-shadow: 0 6px 0 #b87e42, 0 6px 18px rgba(0,0,0,0.12);
-            transition: 0.06s linear;
-            color: #3d2b16;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-family: inherit;
-            touch-action: manipulation;
-        }
-        .reset-btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #b87e42;
-        }
-
-        /* ---- 勝利彈窗 ---- */
-        .victory-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.45);
-            backdrop-filter: blur(4px);
-            justify-content: center;
-            align-items: center;
-            z-index: 999;
-            animation: fadeIn 0.5s ease;
-        }
-        .victory-overlay.show {
-            display: flex;
-        }
-        @keyframes fadeIn {
-            0% { opacity: 0; transform: scale(0.8); }
-            100% { opacity: 1; transform: scale(1); }
-        }
-        .victory-box {
-            background: #fff8e7;
-            border-radius: 72px;
-            padding: 40px 40px 50px;
-            max-width: 420px;
-            width: 90%;
-            text-align: center;
-            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
-            border: 4px solid #ffb882;
-            position: relative;
-            overflow: hidden;
-        }
-        .victory-box .big-icon {
-            font-size: 5rem;
-            display: block;
-            margin-bottom: 6px;
-        }
-        .victory-box h2 {
-            font-size: 2.4rem;
-            color: #c76f2a;
-            margin: 8px 0 12px;
-        }
-        .victory-box p {
-            font-size: 1.3rem;
-            color: #4f351c;
-            margin: 8px 0;
-        }
-        .victory-box .steps-badge {
-            background: #fedba5;
-            padding: 6px 24px;
-            border-radius: 40px;
-            display: inline-block;
-            font-size: 1.6rem;
-            font-weight: bold;
-            color: #6b3f18;
-            margin: 12px 0 18px;
-        }
-        .victory-box .play-again-btn {
-            background: #ffb26b;
-            border: none;
-            padding: 14px 40px;
-            border-radius: 60px;
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: #351f0e;
-            cursor: pointer;
-            box-shadow: 0 6px 0 #b87a42;
-            transition: 0.06s linear;
-            font-family: inherit;
-            touch-action: manipulation;
-        }
-        .victory-box .play-again-btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #b87a42;
-        }
-
-        /* 五彩紙屑 (純CSS) */
-        .confetti-container {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-        }
-        .confetti {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            border-radius: 2px;
-            animation: confettiFall 2.2s linear forwards;
-            opacity: 0.9;
-        }
-        @keyframes confettiFall {
-            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(400px) rotate(720deg); opacity: 0; }
-        }
-
-        /* ---- 響應式 ---- */
-        @media (max-width: 520px) {
-            .game-container { padding: 12px 12px 20px; border-radius: 40px; }
-            .header h1 { font-size: 1.2rem; }
-            .stats { font-size: 1rem; padding: 3px 12px; }
-            .stats .num { font-size: 1.2rem; min-width: 20px; }
-            .grid { gap: 5px; padding: 5px; }
-            .cell { font-size: 2rem; border-radius: 14px; }
-            .cell .end-icon { font-size: 2.2rem; }
-            .dir-btn { width: 68px; height: 68px; font-size: 1.8rem; }
-            .dir-btn .dir-label { font-size: 0.8rem; }
-            .dir-btn .dir-arrow { font-size: 2.0rem; }
-            .direction-feedback { font-size: 1.0rem; min-height: 2.6rem; }
-            .reset-btn { font-size: 1.2rem; padding: 10px 22px; }
-            .victory-box { padding: 30px 20px 40px; }
-            .victory-box h2 { font-size: 1.8rem; }
-        }
-        @media (max-width: 400px) {
-            .dir-btn { width: 60px; height: 60px; font-size: 1.5rem; }
-            .dir-btn .dir-arrow { font-size: 1.7rem; }
-            .cell { font-size: 1.6rem; }
-            .controls-row { gap: 12px; }
-        }
-        @media (min-width: 800px) {
-            .dir-btn:hover { transform: scale(1.04); }
-            .dir-btn:active { transform: translateY(5px) scale(0.98); }
-        }
+        .reset-btn { background: #f5bc70; border: none; font-weight: bold; padding: 10px 32px; border-radius: 60px; font-size: 1.3rem; cursor: pointer; box-shadow: 0 6px 0 #b87e42; transition: 0.06s linear; color: #3d2b16; font-family: inherit; touch-action: manipulation; margin-top: 4px; }
+        .reset-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b87e42; }
+        .feedback { font-size: 1.1rem; background: #f2e1c7; padding: 6px 16px; border-radius: 40px; min-height: 2.8rem; display: flex; align-items: center; justify-content: center; width: 100%; box-shadow: inset 0 -2px 0 #bba78b; color: #4d321a; font-weight: bold; }
+        .cinnamoroll { position: absolute; right: 10px; bottom: 10px; z-index: 2; pointer-events: none; transform: scale(1.2); }
+        .cinnamoroll svg { width: 75px; height: 75px; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.15)); }
+        /* 弹窗 */
+        .overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 999; animation: fadeIn 0.3s ease; }
+        .overlay.show { display: flex; }
+        .box { background: #fff8e7; border-radius: 60px; padding: 30px 35px 40px; max-width: 520px; width: 92%; text-align: center; box-shadow: 0 30px 60px rgba(0,0,0,0.4); border: 4px solid #ffb882; position: relative; max-height: 90vh; overflow-y: auto; }
+        .box h2 { font-size: 2rem; color: #c76f2a; margin: 0 0 12px; }
+        .box .icon { font-size: 4rem; display: block; margin-bottom: 6px; }
+        .box p { font-size: 1.3rem; color: #3d2b1a; margin: 12px 0; }
+        .box .options { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin: 20px 0; }
+        .box .options button { background: #f5dbb0; border: none; padding: 12px 28px; border-radius: 40px; font-size: 1.4rem; font-weight: bold; color: #3d2b1a; cursor: pointer; box-shadow: 0 4px 0 #b88a5a; transition: 0.06s linear; font-family: inherit; min-width: 70px; flex: 1 0 auto; }
+        .box .options button:active { transform: translateY(4px); box-shadow: 0 0px 0 #b88a5a; }
+        .box .options button.correct { background: #6bcb77; box-shadow: 0 4px 0 #2e7d32; }
+        .box .options button.wrong { background: #f5a3a3; box-shadow: 0 4px 0 #9e3a3a; }
+        .box .feedback-msg { font-size: 1.2rem; margin-top: 10px; min-height: 2.4rem; font-weight: bold; }
+        .box .close-btn { background: #ffb26b; border: none; padding: 10px 32px; border-radius: 60px; font-size: 1.4rem; font-weight: bold; color: #351f0e; cursor: pointer; box-shadow: 0 4px 0 #b87a42; transition: 0.06s linear; font-family: inherit; margin-top: 8px; display: none; }
+        .box .close-btn:active { transform: translateY(4px); box-shadow: 0 0px 0 #b87a42; }
+        .box .color-preview { display: flex; align-items: center; justify-content: center; gap: 30px; margin: 15px 0; }
+        .box .color-preview .preview-char { width: 100px; height: 130px; }
+        .box .color-preview .picker { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .box .color-preview .picker label { font-weight: bold; font-size: 1.2rem; }
+        .box .color-preview .picker input[type="color"] { width: 60px; height: 60px; border: 3px solid #d6b68c; border-radius: 50%; padding: 2px; cursor: pointer; background: white; }
+        .victory-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(3px); justify-content: center; align-items: center; z-index: 1000; animation: fadeIn 0.5s ease; }
+        .victory-overlay.show { display: flex; }
+        .victory-box { background: #fff8e7; border-radius: 72px; padding: 30px 40px 45px; max-width: 420px; width: 90%; text-align: center; box-shadow: 0 30px 60px rgba(0,0,0,0.4); border: 4px solid #ffb882; position: relative; overflow: hidden; }
+        .victory-box h2 { font-size: 2.2rem; color: #c76f2a; }
+        .victory-box .big-icon { font-size: 4.5rem; }
+        .victory-box .play-again-btn { background: #ffb26b; border: none; padding: 14px 40px; border-radius: 60px; font-size: 1.5rem; font-weight: bold; color: #351f0e; cursor: pointer; box-shadow: 0 6px 0 #b87a42; transition: 0.06s linear; font-family: inherit; }
+        .victory-box .play-again-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #b87a42; }
+        .confetti-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+        .confetti { position: absolute; width: 10px; height: 10px; border-radius: 2px; animation: confettiFall 2.2s linear forwards; opacity: 0.9; }
+        @keyframes confettiFall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(400px) rotate(720deg); opacity: 0; } }
+        @keyframes fadeIn { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+        @media (max-width: 750px) { .game-wrapper { flex-direction: column; padding: 15px; } .map-section { flex: auto; width: 100%; } .control-section { flex: auto; width: 100%; padding: 15px; } .dir-btn { width: 68px; height: 68px; font-size: 1.8rem; } .cinnamoroll { transform: scale(0.8); right: 5px; bottom: 5px; } .box .color-preview { flex-direction: column; gap: 15px; } }
+        @media (max-width: 450px) { .dir-btn { width: 58px; height: 58px; font-size: 1.5rem; } .controls-row { gap: 12px; } .feedback { font-size: 0.9rem; } .box h2 { font-size: 1.6rem; } .box p { font-size: 1.1rem; } }
     </style>
 </head>
 <body>
-
-<div class="game-container">
-    <!-- Header -->
-    <div class="header">
-        <h1><span>🧭</span> Charisse 方向大冒險</h1>
-        <div class="stats">
-            🏃 <span class="num" id="stepCount">0</span>
-            &nbsp; 🎯 <span style="font-size:1.4rem;">🎁</span>
-        </div>
+<div class="game-wrapper">
+    <div class="cloud cloud1">☁️</div>
+    <div class="cloud cloud2">☁️</div>
+    <div class="map-section">
+        <div class="map-wrapper"><div id="mapArea"></div></div>
     </div>
-
-    <!-- 地圖 -->
-    <div class="map-wrapper">
-        <div class="grid" id="gridContainer">
-            <!-- 由 JS 產生 5x5 -->
+    <div class="control-section">
+        <div class="control-title">🧭 方向</div>
+        <div class="level-display" id="levelDisplay">準備中...</div>
+        <div class="step-display">🏃 步數 <span id="stepCount">0</span></div>
+        <div class="controls">
+            <div class="controls-row"><button class="dir-btn dir-north" data-dir="north"><span class="dir-arrow">↑</span><span class="dir-label">北</span></button></div>
+            <div class="controls-row">
+                <button class="dir-btn dir-west" data-dir="west"><span class="dir-arrow">←</span><span class="dir-label">西</span></button>
+                <button class="dir-btn dir-east" data-dir="east"><span class="dir-arrow">→</span><span class="dir-label">東</span></button>
+            </div>
+            <div class="controls-row"><button class="dir-btn dir-south" data-dir="south"><span class="dir-arrow">↓</span><span class="dir-label">南</span></button></div>
         </div>
-    </div>
-
-    <!-- 方向反饋 -->
-    <div class="direction-feedback" id="directionFeedback">
-        <span>👣 試試移動方向！</span>
-    </div>
-
-    <!-- 十字搖桿 -->
-    <div class="controls">
-        <div class="controls-row">
-            <button class="dir-btn dir-north" data-dir="north" aria-label="北">
-                <span class="dir-arrow">↑</span>
-                <span class="dir-label">北</span>
-            </button>
-        </div>
-        <div class="controls-row">
-            <button class="dir-btn dir-west" data-dir="west" aria-label="西">
-                <span class="dir-arrow">←</span>
-                <span class="dir-label">西</span>
-            </button>
-            <button class="dir-btn dir-east" data-dir="east" aria-label="東">
-                <span class="dir-arrow">→</span>
-                <span class="dir-label">東</span>
-            </button>
-        </div>
-        <div class="controls-row">
-            <button class="dir-btn dir-south" data-dir="south" aria-label="南">
-                <span class="dir-arrow">↓</span>
-                <span class="dir-label">南</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- 底部 -->
-    <div class="bottom-row">
+        <div class="feedback" id="feedbackMsg">👣 移動去救小動物！</div>
         <button class="reset-btn" id="resetBtn">🔄 重新開始</button>
     </div>
-</div>
-
-<!-- 勝利彈窗 -->
-<div class="victory-overlay" id="victoryOverlay">
-    <div class="victory-box">
-        <div class="confetti-container" id="confettiContainer"></div>
-        <span class="big-icon">🎉</span>
-        <h2>🎊 恭喜 Charisse！</h2>
-        <p>你成功找到了禮物！ 🎁</p>
-        <div class="steps-badge" id="victorySteps">用了 0 步</div>
-        <br>
-        <button class="play-again-btn" id="playAgainBtn">🔄 再玩一次</button>
+    <div class="cinnamoroll">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="65" rx="28" ry="30" fill="#ffffff" stroke="#f0d0b0" stroke-width="2"/>
+            <circle cx="50" cy="35" r="28" fill="#ffffff" stroke="#f0d0b0" stroke-width="2"/>
+            <ellipse cx="28" cy="15" rx="14" ry="22" fill="#ffffff" stroke="#f0d0b0" stroke-width="2" transform="rotate(-30 28 15)"/>
+            <ellipse cx="28" cy="15" rx="8" ry="16" fill="#ffb7c5" transform="rotate(-30 28 15)"/>
+            <ellipse cx="72" cy="15" rx="14" ry="22" fill="#ffffff" stroke="#f0d0b0" stroke-width="2" transform="rotate(30 72 15)"/>
+            <ellipse cx="72" cy="15" rx="8" ry="16" fill="#ffb7c5" transform="rotate(30 72 15)"/>
+            <circle cx="40" cy="30" r="4" fill="#3d2b1a"/>
+            <circle cx="60" cy="30" r="4" fill="#3d2b1a"/>
+            <circle cx="42" cy="28" r="1.5" fill="white"/>
+            <circle cx="62" cy="28" r="1.5" fill="white"/>
+            <path d="M45 40 Q50 48 55 40" stroke="#3d2b1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="33" cy="38" r="6" fill="#ffb7c5" opacity="0.5"/>
+            <circle cx="67" cy="38" r="6" fill="#ffb7c5" opacity="0.5"/>
+            <path d="M50 12 L44 6 L50 10 L56 6 L50 12" fill="#ff6b8a" stroke="none"/>
+            <circle cx="50" cy="11" r="3" fill="#ff3f6a"/>
+        </svg>
     </div>
 </div>
+
+<!-- 歡迎彈窗 -->
+<div class="overlay" id="welcomeOverlay"><div class="box"><span class="icon">🧒</span><h2>🌳 森林救援</h2><p>Charisse，森林裏的小動物被困住了，<br>你可以救出牠們嗎？</p><div class="options"><button id="welcomeYesBtn" style="flex:0 1 auto; padding:12px 40px;">可以！</button><button id="welcomeNoBtn" style="flex:0 1 auto; padding:12px 40px; background:#d0b090;">不可以</button></div></div></div>
+
+<!-- 修辭練習 -->
+<div class="overlay" id="rhetoricOverlay"><div class="box"><span class="icon">📚</span><h2 id="rhetoricTitle">修辭練習</h2><p id="rhetoricQuestion">請選擇正確的修辭手法：</p><div class="options" id="rhetoricOptions"></div><div class="feedback-msg" id="rhetoricFeedback"></div></div></div>
+
+<!-- 顏色自訂 -->
+<div class="overlay" id="colorOverlay"><div class="box"><span class="icon">🎨</span><h2 id="colorTitle">選擇顏色</h2><div class="color-preview"><div class="preview-char" id="colorPreviewChar"></div><div class="picker"><label id="colorLabel">頭髮</label><input type="color" id="colorPicker" value="#5d3a1a"><button id="colorConfirmBtn" class="close-btn" style="display:inline-block; margin-top:10px;">確認</button></div></div><div class="feedback-msg" id="colorFeedback"></div></div></div>
+
+<!-- 準備出發 -->
+<div class="overlay" id="readyOverlay"><div class="box"><span class="icon">🚀</span><h2>準備好了！</h2><p>你已完成修辭練習，<br>現在出發去拯救小動物吧！</p><button id="readyGoBtn" class="close-btn" style="display:inline-block;">準備出發！</button></div></div>
+
+<!-- 單位題 -->
+<div class="overlay" id="unitOverlay"><div class="box"><span class="icon" id="unitAnimalIcon">🐰</span><h2 id="unitTitle">解救小動物！</h2><p id="unitQuestion">請選擇正確的單位：</p><div class="options" id="unitOptions"><button data-answer="meter">米</button><button data-answer="cm">厘米</button></div><div class="feedback-msg" id="unitFeedback"></div><button class="close-btn" id="unitCloseBtn">繼續</button></div></div>
+
+<!-- 最終勝利 -->
+<div class="victory-overlay" id="victoryOverlay"><div class="victory-box"><div class="confetti-container" id="confettiContainer"></div><span class="big-icon">🎉</span><h2>🎊 全部救出！</h2><p>你成功解救了所有小動物！<br>你是最棒的小英雄！</p><br /><button class="play-again-btn" id="playAgainBtn">🔄 再玩一次</button></div></div>
 
 <script>
     (function() {
-        // ---- 遊戲設定 ----
-        const SIZE = 5;
-        const START_ROW = 4;
-        const START_COL = 0;
-        const END_ROW = 0;
-        const END_COL = 4;
+        // ===== 修辭題庫 (無答案提示) =====
+        const rhetoricQuestions = [
+            { type: 'choice', question: '「太陽露出微笑，溫暖了大地。」用了哪種修辭？', options: ['擬人', '比喻', '設問', '反問'], answer: '擬人' },
+            { type: 'choice', question: '「時間是流水，一去不復返。」用了哪種修辭？', options: ['擬人', '比喻', '設問', '反問'], answer: '比喻' },
+            { type: 'choice', question: '「誰不說我們的學校美麗呢？」用了哪種修辭？', options: ['擬人', '比喻', '設問', '反問'], answer: '反問' },
+            { type: 'choice', question: '「什麼是幸福？幸福就是和家人在一起。」用了哪種修辭？', options: ['擬人', '比喻', '設問', '反問'], answer: '設問' },
+            { type: 'rewrite', question: '改寫成擬人句：『風吹動了樹葉。』', answer: '對', options: ['對', '錯'] },
+            { type: 'rewrite', question: '改寫成比喻句：『她的笑容很燦爛。』', answer: '對', options: ['對', '錯'] },
+            { type: 'rewrite', question: '改寫成設問句：『我們應該愛護環境。』', answer: '對', options: ['對', '錯'] },
+            { type: 'rewrite', question: '改寫成反問句：『這幅畫很美。』', answer: '對', options: ['對', '錯'] }
+        ];
 
-        // ---- 狀態 ----
-        let playerRow = START_ROW;
-        let playerCol = START_COL;
+        // ===== 動物與單位題 =====
+        const animals = [
+            { name: '兔子', emoji: '🐰' }, { name: '小貓', emoji: '🐱' },
+            { name: '小狗', emoji: '🐶' }, { name: '倉鼠', emoji: '🐹' },
+            { name: '小鳥', emoji: '🐦' }, { name: '烏龜', emoji: '🐢' },
+            { name: '小豬', emoji: '🐷' }, { name: '小熊', emoji: '🐻' },
+            { name: '小狐狸', emoji: '🦊' }, { name: '小熊猫', emoji: '🐼' }
+        ];
+        const unitQuestions = [
+            { text: '一個成年人的身高大約是1___？', answer: 'meter' },
+            { text: '一支鉛筆的長度大約是20___？', answer: 'cm' },
+            { text: '教室的門高度大約是2___？', answer: 'meter' },
+            { text: '一本書的厚度大約是1___？', answer: 'cm' },
+            { text: '課桌的高度大約是70___？', answer: 'cm' },
+            { text: '一棵大樹的高度大約是10___？', answer: 'meter' },
+            { text: '小明的身高大約是120___？', answer: 'cm' },
+            { text: '一支粉筆的長度大約是8___？', answer: 'cm' },
+            { text: '籃球架的高度大約是3___？', answer: 'meter' },
+            { text: '數學書的長度大約是26___？', answer: 'cm' }
+        ];
+
+        // ===== 角色顏色屬性 =====
+        const colorKeys = ['hair', 'shirt', 'skirt', 'eyes', 'bag', 'sock', 'shoe', 'watch'];
+        const colorLabels = ['頭髮', '上衣', '裙子', '眼睛', '背包', '襪子', '鞋子', '手錶'];
+        const defaultColors = ['#5d3a1a', '#ff8a9f', '#ff6a7a', '#2d1b0e', '#e67e22', '#d9a88a', '#e03a3a', '#f1c40f'];
+
+        // ===== 遊戲狀態 =====
+        const GRID_SIZE = 7;
+        let currentLevel = 0;
         let steps = 0;
+        let playerRow = 0, playerCol = 0;
+        let animalPositions = [];
+        let obstacles = [];
         let gameOver = false;
+        let isAnswering = false;
+        let rhetoricIndex = 0;
+        let charColors = {};
+        colorKeys.forEach((k, i) => charColors[k] = defaultColors[i]);
 
-        // ---- DOM 參考 ----
-        const gridContainer = document.getElementById('gridContainer');
+        // ===== DOM 引用 =====
+        const mapArea = document.getElementById('mapArea');
         const stepDisplay = document.getElementById('stepCount');
-        const feedbackEl = document.getElementById('directionFeedback');
+        const levelDisplay = document.getElementById('levelDisplay');
+        const feedbackEl = document.getElementById('feedbackMsg');
+        const welcomeOverlay = document.getElementById('welcomeOverlay');
+        const welcomeYesBtn = document.getElementById('welcomeYesBtn');
+        const welcomeNoBtn = document.getElementById('welcomeNoBtn');
+        const rhetoricOverlay = document.getElementById('rhetoricOverlay');
+        const rhetoricTitle = document.getElementById('rhetoricTitle');
+        const rhetoricQuestion = document.getElementById('rhetoricQuestion');
+        const rhetoricOptions = document.getElementById('rhetoricOptions');
+        const rhetoricFeedback = document.getElementById('rhetoricFeedback');
+        const colorOverlay = document.getElementById('colorOverlay');
+        const colorTitle = document.getElementById('colorTitle');
+        const colorLabel = document.getElementById('colorLabel');
+        const colorPicker = document.getElementById('colorPicker');
+        const colorPreviewChar = document.getElementById('colorPreviewChar');
+        const colorConfirmBtn = document.getElementById('colorConfirmBtn');
+        const colorFeedback = document.getElementById('colorFeedback');
+        const readyOverlay = document.getElementById('readyOverlay');
+        const readyGoBtn = document.getElementById('readyGoBtn');
+        const unitOverlay = document.getElementById('unitOverlay');
+        const unitAnimalIcon = document.getElementById('unitAnimalIcon');
+        const unitTitle = document.getElementById('unitTitle');
+        const unitQuestion = document.getElementById('unitQuestion');
+        const unitOptions = document.getElementById('unitOptions');
+        const unitFeedback = document.getElementById('unitFeedback');
+        const unitCloseBtn = document.getElementById('unitCloseBtn');
         const victoryOverlay = document.getElementById('victoryOverlay');
-        const victorySteps = document.getElementById('victorySteps');
         const confettiContainer = document.getElementById('confettiContainer');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+        const resetBtn = document.getElementById('resetBtn');
 
-        // ---- 初始化地圖 ----
+        // ===== 音效 =====
+        let audioCtx = null;
+        function initAudio() { if (!audioCtx) audioCtx = new(window.AudioContext || window.webkitAudioContext)(); }
+        function playTone(freq, duration, type='sine', volume=0.12) {
+            try { initAudio(); const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain(); osc.type = type; osc.frequency.value = freq; gain.gain.setValueAtTime(volume, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration); osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + duration); } catch(e) {}
+        }
+        function playStepSound() { playTone(600, 0.08); setTimeout(() => playTone(800, 0.06), 60); }
+        function playCorrectSound() { [523,659,784].forEach((f,i) => setTimeout(() => playTone(f, 0.15), i*100)); }
+        function playWrongSound() { playTone(300, 0.3, 'sawtooth', 0.08); }
+        function playVictorySound() { [523,659,784,1047].forEach((f,i) => setTimeout(() => playTone(f, 0.2), i*150)); setTimeout(() => playTone(1318, 0.3), 450); }
+
+        // ===== 角色SVG =====
+        function characterSVG(colors) {
+            const c = colors || charColors;
+            return `<svg viewBox="0 0 60 80" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="30" cy="18" rx="18" ry="16" fill="${c.hair}"/>
+                <ellipse cx="30" cy="22" rx="20" ry="14" fill="${c.hair}"/>
+                <path d="M46 18 Q58 8 56 28 Q54 18 46 18" fill="${c.hair}"/>
+                <circle cx="30" cy="26" r="16" fill="#fce5cd"/>
+                <circle cx="24" cy="26" r="2.5" fill="${c.eyes}"/>
+                <circle cx="36" cy="26" r="2.5" fill="${c.eyes}"/>
+                <circle cx="25" cy="24" r="1" fill="white"/>
+                <circle cx="37" cy="24" r="1" fill="white"/>
+                <path d="M28 32 Q30 35 32 32" stroke="${c.eyes}" stroke-width="1.5" fill="none"/>
+                <circle cx="20" cy="30" r="4" fill="#f9b8b8" opacity="0.6"/>
+                <circle cx="40" cy="30" r="4" fill="#f9b8b8" opacity="0.6"/>
+                <path d="M18 40 L12 62 L20 62 L26 44 L34 44 L40 62 L48 62 L42 40 L30 36 Z" fill="${c.shirt}"/>
+                <path d="M24 40 L30 44 L36 40" stroke="${c.skirt}" stroke-width="2" fill="none"/>
+                <rect x="14" y="42" width="6" height="14" rx="3" fill="#fce5cd"/>
+                <rect x="40" y="42" width="6" height="14" rx="3" fill="#fce5cd"/>
+                <rect x="20" y="62" width="8" height="10" rx="4" fill="${c.sock}"/>
+                <rect x="32" y="62" width="8" height="10" rx="4" fill="${c.sock}"/>
+                <ellipse cx="24" cy="72" rx="6" ry="4" fill="${c.shoe}"/>
+                <ellipse cx="36" cy="72" rx="6" ry="4" fill="${c.shoe}"/>
+                <rect x="48" y="44" width="10" height="16" rx="3" fill="${c.bag}" stroke="#c0392b" stroke-width="1"/>
+                <circle cx="16" cy="46" r="4" fill="${c.watch}" stroke="#333" stroke-width="1"/>
+                <rect x="14" y="44" width="4" height="4" rx="1" fill="#fff"/>
+            </svg>`;
+        }
+
+        // ===== 棋盤 =====
+        let gridCells = [];
         function buildGrid() {
-            gridContainer.innerHTML = '';
-            for (let r = 0; r < SIZE; r++) {
-                for (let c = 0; c < SIZE; c++) {
+            mapArea.innerHTML = '';
+            const gridDiv = document.createElement('div');
+            gridDiv.className = 'grid-overlay';
+            gridDiv.id = 'gridOverlay';
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
                     const cell = document.createElement('div');
-                    cell.className = 'cell';
-                    cell.dataset.row = r;
-                    cell.dataset.col = c;
+                    cell.className = 'grid-cell';
+                    cell.dataset.row = r; cell.dataset.col = c;
+                    cell.id = `cell-${r}-${c}`;
+                    gridDiv.appendChild(cell);
+                }
+            }
+            mapArea.appendChild(gridDiv);
+            gridCells = gridDiv.querySelectorAll('.grid-cell');
+        }
+        function clearGrid() {
+            gridCells.forEach(cell => {
+                cell.classList.remove('start', 'end', 'obstacle');
+                const icon = cell.querySelector('.obstacle-icon'); if (icon) icon.remove();
+                const entity = cell.querySelector('.entity'); if (entity) entity.remove();
+            });
+        }
+        function renderBoard() {
+            clearGrid();
+            const startCell = document.getElementById(`cell-0-0`);
+            if (startCell) startCell.classList.add('start');
+            obstacles.forEach(([r,c]) => {
+                const cell = document.getElementById(`cell-${r}-${c}`);
+                if (cell) {
+                    cell.classList.add('obstacle');
+                    const icon = document.createElement('span');
+                    icon.className = 'obstacle-icon';
+                    icon.textContent = (Math.random() > 0.5) ? '🌳' : '🪨';
+                    cell.appendChild(icon);
+                }
+            });
+            if (currentLevel < animals.length) {
+                const [ar, ac] = animalPositions[currentLevel];
+                const cell = document.getElementById(`cell-${ar}-${ac}`);
+                if (cell) {
+                    cell.classList.add('end');
+                    const entity = document.createElement('span');
+                    entity.className = 'entity animal';
+                    entity.textContent = animals[currentLevel].emoji;
+                    cell.appendChild(entity);
+                }
+            }
+            const pCell = document.getElementById(`cell-${playerRow}-${playerCol}`);
+            if (pCell) {
+                const charDiv = document.createElement('div');
+                charDiv.className = 'entity character';
+                charDiv.innerHTML = characterSVG(charColors);
+                pCell.appendChild(charDiv);
+            }
+        }
 
-                    // 起點
-                    if (r === START_ROW && c === START_COL) {
-                        cell.classList.add('cell-start');
-                        cell.innerHTML = '<span class="flag-icon">🚩</span>';
+        // ===== BFS 路徑檢查 =====
+        function hasPathToTarget(startR, startC, targetR, targetC, obstacleSet) {
+            if (startR === targetR && startC === targetC) return true;
+            const visited = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(false));
+            const queue = [{r: startR, c: startC}];
+            visited[startR][startC] = true;
+            const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+            while (queue.length > 0) {
+                const {r, c} = queue.shift();
+                for (const [dr, dc] of dirs) {
+                    const nr = r + dr, nc = c + dc;
+                    if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) continue;
+                    if (visited[nr][nc]) continue;
+                    if (obstacleSet.has(`${nr},${nc}`)) continue;
+                    if (nr === targetR && nc === targetC) return true;
+                    visited[nr][nc] = true;
+                    queue.push({r: nr, c: nc});
+                }
+            }
+            return false;
+        }
+
+        // ===== 生成障礙物和動物位置 (確保所有動物可達且離起點足夠遠) =====
+        function generateObstaclesAndAnimals() {
+            const MIN_DIST = 4; // 曼哈頓距離至少 4
+            let attempts = 0;
+            let valid = false;
+            while (!valid && attempts < 100) {
+                attempts++;
+                // 生成障礙物 (8個)
+                obstacles = [];
+                const used = new Set();
+                used.add('0,0');
+                let obsCount = 0;
+                while (obsCount < 8) {
+                    const r = Math.floor(Math.random() * GRID_SIZE);
+                    const c = Math.floor(Math.random() * GRID_SIZE);
+                    const key = `${r},${c}`;
+                    if (!used.has(key) && !(r === 0 && c === 0)) {
+                        used.add(key);
+                        obstacles.push([r, c]);
+                        obsCount++;
                     }
-                    // 終點
-                    else if (r === END_ROW && c === END_COL) {
-                        cell.classList.add('cell-end');
-                        cell.innerHTML = '<span class="end-icon">🎁</span>';
-                    }
-                    // 角色初始位置 (與起點重疊)
-                    if (r === playerRow && c === playerCol) {
-                        cell.classList.add('cell-charisse');
-                        if (r === START_ROW && c === START_COL) {
-                            cell.innerHTML = '<span class="flag-icon">🚩</span><span class="char-emoji" style="font-size:2.2rem; margin-left:2px;">🧒</span>';
-                        } else {
-                            cell.innerHTML = '<span class="char-emoji">🧒</span>';
+                }
+                const obsSet = new Set(obstacles.map(([r,c]) => `${r},${c}`));
+                // 確保起點不在障礙中
+                if (obsSet.has('0,0')) continue;
+
+                // 放置動物
+                let animalPos = [];
+                let animalValid = true;
+                for (let i = 0; i < animals.length; i++) {
+                    let placed = false;
+                    let localAttempts = 0;
+                    while (!placed && localAttempts < 100) {
+                        localAttempts++;
+                        const r = Math.floor(Math.random() * GRID_SIZE);
+                        const c = Math.floor(Math.random() * GRID_SIZE);
+                        const key = `${r},${c}`;
+                        // 不能是障礙物、起點、已被佔用、距離起點太近
+                        const dist = Math.abs(r - 0) + Math.abs(c - 0);
+                        if (!obsSet.has(key) && !used.has(key) && !(r === 0 && c === 0) && dist >= MIN_DIST) {
+                            // 檢查周圍至少一個空格 (非障礙且未被佔用)
+                            const neighbors = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]];
+                            const hasAccess = neighbors.some(([nr,nc]) => {
+                                if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) return false;
+                                return !obsSet.has(`${nr},${nc}`) && !used.has(`${nr},${nc}`);
+                            });
+                            if (hasAccess) {
+                                // 檢查從起點到該位置的路徑
+                                if (hasPathToTarget(0, 0, r, c, obsSet)) {
+                                    animalPos.push([r, c]);
+                                    used.add(key);
+                                    placed = true;
+                                }
+                            }
                         }
                     }
-
-                    gridContainer.appendChild(cell);
+                    if (!placed) {
+                        animalValid = false;
+                        break;
+                    }
+                }
+                if (animalValid) {
+                    animalPositions = animalPos;
+                    valid = true;
+                }
+            }
+            // 如果仍然無效（極端情況），強制生成基本可用的配置
+            if (!valid) {
+                // 使用預設安全配置：將動物放在較遠的位置
+                const fallbackPositions = [
+                    [3,5], [4,6], [5,4], [6,3], [2,6], [6,2], [4,0], [0,4], [5,0], [0,5]
+                ];
+                // 但需要確保這些位置不是障礙，並可達，我們簡化：清除障礙，只放少量動物
+                obstacles = [];
+                animalPositions = [];
+                const used = new Set();
+                used.add('0,0');
+                for (let i = 0; i < animals.length; i++) {
+                    let pos = fallbackPositions[i % fallbackPositions.length];
+                    // 如果位置被佔用或太近，順延
+                    let attempts = 0;
+                    while (used.has(`${pos[0]},${pos[1]}`) && attempts < 20) {
+                        pos = fallbackPositions[(i + attempts) % fallbackPositions.length];
+                        attempts++;
+                    }
+                    animalPositions.push(pos);
+                    used.add(`${pos[0]},${pos[1]}`);
                 }
             }
         }
 
-        // ---- 更新地圖 (重新繪製所有格子) ----
-        function renderGrid() {
-            const cells = gridContainer.querySelectorAll('.cell');
-            for (let r = 0; r < SIZE; r++) {
-                for (let c = 0; c < SIZE; c++) {
-                    const idx = r * SIZE + c;
-                    const cell = cells[idx];
-                    cell.className = 'cell';
-                    let content = '';
-
-                    if (r === START_ROW && c === START_COL) {
-                        cell.classList.add('cell-start');
-                        content = '<span class="flag-icon">🚩</span>';
-                    }
-                    if (r === END_ROW && c === END_COL) {
-                        cell.classList.add('cell-end');
-                        if (r === playerRow && c === playerCol) {
-                            content = '<span class="end-icon">🎁</span><span class="char-emoji" style="font-size:2.2rem; margin-left:2px;">🧒</span>';
-                            cell.classList.add('cell-charisse');
-                        } else {
-                            content = '<span class="end-icon">🎁</span>';
-                        }
-                    }
-                    else if (r === playerRow && c === playerCol) {
-                        cell.classList.add('cell-charisse');
-                        if (r === START_ROW && c === START_COL) {
-                            content = '<span class="flag-icon">🚩</span><span class="char-emoji" style="font-size:2.2rem; margin-left:2px;">🧒</span>';
-                        } else {
-                            content = '<span class="char-emoji">🧒</span>';
-                        }
-                    }
-
-                    cell.innerHTML = content;
-                }
-            }
-        }
-
-        // ---- 移動邏輯 ----
+        // ===== 移動 =====
         function movePlayer(direction) {
-            if (gameOver) return;
-
-            let newRow = playerRow;
-            let newCol = playerCol;
-            let dirName = '';
-            let arrow = '';
-
-            switch (direction) {
-                case 'north': newRow = playerRow - 1; dirName = '北'; arrow = '↑'; break;
-                case 'south': newRow = playerRow + 1; dirName = '南'; arrow = '↓'; break;
-                case 'west': newCol = playerCol - 1; dirName = '西'; arrow = '←'; break;
-                case 'east': newCol = playerCol + 1; dirName = '東'; arrow = '→'; break;
+            if (gameOver || isAnswering || currentLevel >= animals.length) return;
+            let newR = playerRow, newC = playerCol;
+            switch(direction) {
+                case 'north': newR--; break;
+                case 'south': newR++; break;
+                case 'west': newC--; break;
+                case 'east': newC++; break;
                 default: return;
             }
-
-            if (newRow < 0 || newRow >= SIZE || newCol < 0 || newCol >= SIZE) {
-                feedbackEl.innerHTML = `<span>🚫 不能再往 ${dirName} 走了！</span>`;
+            if (newR < 0 || newR >= GRID_SIZE || newC < 0 || newC >= GRID_SIZE) {
+                feedbackEl.textContent = '🚫 不能再走了！';
                 return;
             }
-
-            playerRow = newRow;
-            playerCol = newCol;
+            if (obstacles.some(([r,c]) => r === newR && c === newC)) {
+                feedbackEl.textContent = '🚧 有障礙物，請繞路！';
+                return;
+            }
+            playerRow = newR; playerCol = newC;
             steps++;
             stepDisplay.textContent = steps;
-            feedbackEl.innerHTML = `<span>🧒 向 ${dirName} ${arrow} 走了一步</span>`;
-            renderGrid();
-
-            if (playerRow === END_ROW && playerCol === END_COL) {
-                gameOver = true;
-                feedbackEl.innerHTML = '<span>🎉 到達禮物位置！ 好棒！ 🎉</span>';
-                showVictory();
+            playStepSound();
+            feedbackEl.textContent = `👣 移動中 (${steps}步)`;
+            renderBoard();
+            if (currentLevel < animals.length) {
+                const [ar, ac] = animalPositions[currentLevel];
+                if (playerRow === ar && playerCol === ac && !isAnswering) {
+                    triggerUnitQuestion();
+                }
             }
         }
 
-        // ---- 勝利 ----
-        function showVictory() {
-            victorySteps.textContent = `用了 ${steps} 步 🎯`;
-            victoryOverlay.classList.add('show');
-            launchConfetti();
+        // ===== 單位題 =====
+        function triggerUnitQuestion() {
+            if (isAnswering || currentLevel >= animals.length) return;
+            isAnswering = true;
+            const animal = animals[currentLevel];
+            const q = unitQuestions[currentLevel % unitQuestions.length];
+            unitAnimalIcon.textContent = animal.emoji;
+            unitTitle.textContent = `解救 ${animal.name}！`;
+            unitQuestion.textContent = q.text;
+            unitFeedback.textContent = ''; unitFeedback.style.color = '';
+            const btns = unitOptions.querySelectorAll('button');
+            btns.forEach(btn => { btn.disabled = false; btn.className = ''; btn.style.pointerEvents = 'auto'; });
+            unitCloseBtn.style.display = 'none';
+            unitOverlay.dataset.answer = q.answer;
+            unitOverlay.classList.add('show');
+        }
+        function handleUnitAnswer(answer) {
+            const correct = unitOverlay.dataset.answer;
+            const btns = unitOptions.querySelectorAll('button');
+            const feedback = unitFeedback;
+            if (answer === correct) {
+                playCorrectSound();
+                feedback.textContent = '✅ 正確！你救出了小動物！';
+                feedback.style.color = '#2a6210';
+                btns.forEach(btn => { btn.disabled = true; if (btn.dataset.answer === correct) btn.classList.add('correct'); });
+                unitCloseBtn.style.display = 'inline-block';
+                unitCloseBtn.textContent = (currentLevel + 1 >= animals.length) ? '🎉 查看結果' : '下一關 ➜';
+                unitOverlay.dataset.correct = 'true';
+                currentLevel++;
+                if (currentLevel >= animals.length) unitCloseBtn.textContent = '🎉 查看結果';
+            } else {
+                playWrongSound();
+                feedback.textContent = '❌ 再想想～ 選擇正確的單位！';
+                feedback.style.color = '#bc3900';
+                btns.forEach(btn => {
+                    if (btn.dataset.answer === answer) {
+                        btn.classList.add('wrong');
+                        setTimeout(() => btn.classList.remove('wrong'), 600);
+                    }
+                });
+            }
+        }
+        function closeUnitQuestion() {
+            if (currentLevel >= animals.length) {
+                unitOverlay.classList.remove('show');
+                showFinalVictory();
+                return;
+            }
+            unitOverlay.classList.remove('show');
+            isAnswering = false;
+            renderBoard();
+            feedbackEl.textContent = `救出下一隻動物！`;
+            levelDisplay.textContent = `第 ${currentLevel+1} / ${animals.length} 關`;
         }
 
-        // ---- 五彩紙屑 ----
+        // ===== 修辭練習 =====
+        function showRhetoricQuestion(index) {
+            if (index >= rhetoricQuestions.length) {
+                rhetoricOverlay.classList.remove('show');
+                readyOverlay.classList.add('show');
+                return;
+            }
+            const q = rhetoricQuestions[index];
+            rhetoricTitle.textContent = `修辭練習 (${index+1}/${rhetoricQuestions.length})`;
+            rhetoricQuestion.textContent = q.question;
+            rhetoricFeedback.textContent = ''; rhetoricFeedback.style.color = '';
+            rhetoricOptions.innerHTML = '';
+            if (q.type === 'choice') {
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.dataset.answer = opt;
+                    btn.textContent = opt;
+                    rhetoricOptions.appendChild(btn);
+                });
+            } else {
+                const btnYes = document.createElement('button');
+                btnYes.dataset.answer = '對';
+                btnYes.textContent = '對';
+                const btnNo = document.createElement('button');
+                btnNo.dataset.answer = '錯';
+                btnNo.textContent = '錯';
+                rhetoricOptions.append(btnYes, btnNo);
+            }
+            rhetoricOverlay.dataset.currentIndex = index;
+            rhetoricOverlay.classList.add('show');
+        }
+        function handleRhetoricAnswer(answer) {
+            const index = parseInt(rhetoricOverlay.dataset.currentIndex);
+            const q = rhetoricQuestions[index];
+            const btns = rhetoricOptions.querySelectorAll('button');
+            const feedback = rhetoricFeedback;
+            const isCorrect = (answer === q.answer);
+            if (isCorrect) {
+                playCorrectSound();
+                feedback.textContent = '✅ 答對了！';
+                feedback.style.color = '#2a6210';
+                btns.forEach(btn => { btn.disabled = true; if (btn.dataset.answer === q.answer) btn.classList.add('correct'); });
+                rhetoricOverlay.classList.remove('show');
+                openColorPicker(index);
+            } else {
+                playWrongSound();
+                feedback.textContent = '❌ 再試試看！';
+                feedback.style.color = '#bc3900';
+                btns.forEach(btn => {
+                    if (btn.dataset.answer === answer) {
+                        btn.classList.add('wrong');
+                        setTimeout(() => btn.classList.remove('wrong'), 600);
+                    }
+                });
+            }
+        }
+
+        function openColorPicker(attrIndex) {
+            const key = colorKeys[attrIndex];
+            const label = colorLabels[attrIndex];
+            colorTitle.textContent = `選擇 ${label} 顏色`;
+            colorLabel.textContent = label;
+            colorPicker.value = charColors[key];
+            updateColorPreview();
+            colorFeedback.textContent = '';
+            colorOverlay.dataset.attrIndex = attrIndex;
+            colorOverlay.classList.add('show');
+        }
+        function updateColorPreview() {
+            const tempColors = { ...charColors };
+            const idx = parseInt(colorOverlay.dataset.attrIndex);
+            if (!isNaN(idx)) {
+                const key = colorKeys[idx];
+                tempColors[key] = colorPicker.value;
+            }
+            colorPreviewChar.innerHTML = characterSVG(tempColors);
+        }
+        function confirmColor() {
+            const idx = parseInt(colorOverlay.dataset.attrIndex);
+            if (isNaN(idx)) return;
+            const key = colorKeys[idx];
+            charColors[key] = colorPicker.value;
+            colorFeedback.textContent = '✅ 顏色已更新！';
+            colorFeedback.style.color = '#2a6210';
+            colorOverlay.classList.remove('show');
+            const nextIndex = idx + 1;
+            showRhetoricQuestion(nextIndex);
+        }
+
+        // ===== 最終勝利 =====
+        function showFinalVictory() {
+            gameOver = true;
+            victoryOverlay.classList.add('show');
+            playVictorySound();
+            launchConfetti();
+            feedbackEl.textContent = '🎉 你救出了所有小動物！太棒了！';
+        }
         function launchConfetti() {
             confettiContainer.innerHTML = '';
-            const colors = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6fb7', '#ffb347', '#a29bfe'];
-            for (let i = 0; i < 60; i++) {
-                const confetti = document.createElement('div');
-                confetti.className = 'confetti';
-                confetti.style.left = Math.random() * 100 + '%';
-                confetti.style.top = '-10px';
-                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
-                confetti.style.width = (Math.random() * 8 + 6) + 'px';
-                confetti.style.height = (Math.random() * 8 + 6) + 'px';
-                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-                confetti.style.animationDuration = (Math.random() * 1.8 + 1.2) + 's';
-                confetti.style.animationDelay = (Math.random() * 0.8) + 's';
-                confettiContainer.appendChild(confetti);
+            const colors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6fb7','#ffb347','#a29bfe'];
+            for (let i=0; i<60; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random()*100 + '%';
+                c.style.top = '-10px';
+                c.style.background = colors[Math.floor(Math.random()*colors.length)];
+                c.style.width = (Math.random()*8+6) + 'px';
+                c.style.height = (Math.random()*8+6) + 'px';
+                c.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+                c.style.animationDuration = (Math.random()*1.8+1.2) + 's';
+                c.style.animationDelay = (Math.random()*0.8) + 's';
+                confettiContainer.appendChild(c);
             }
-            setTimeout(() => {
-                confettiContainer.innerHTML = '';
-            }, 3500);
+            setTimeout(() => { confettiContainer.innerHTML = ''; }, 3500);
         }
 
-        // ---- 重置遊戲 ----
-        function resetGame() {
-            playerRow = START_ROW;
-            playerCol = START_COL;
-            steps = 0;
-            gameOver = false;
-            stepDisplay.textContent = '0';
-            feedbackEl.innerHTML = '<span>🔄 重新開始！ 去拿禮物吧 🎁</span>';
-            victoryOverlay.classList.remove('show');
-            confettiContainer.innerHTML = '';
-            renderGrid();
-        }
+        // ===== 重置 =====
+        function resetFull() { location.reload(); }
 
-        // ---- 鍵盤控制 ----
-        function handleKeydown(e) {
-            const key = e.key;
-            let dir = null;
-            if (key === 'ArrowUp') dir = 'north';
-            else if (key === 'ArrowDown') dir = 'south';
-            else if (key === 'ArrowLeft') dir = 'west';
-            else if (key === 'ArrowRight') dir = 'east';
-            else return;
-
-            e.preventDefault();
-            if (dir) movePlayer(dir);
-        }
-
-        // ---- 初始化 ----
+        // ===== 初始化 =====
         function init() {
-            buildGrid();
-            playerRow = START_ROW;
-            playerCol = START_COL;
-            steps = 0;
-            gameOver = false;
-            stepDisplay.textContent = '0';
-            feedbackEl.innerHTML = '<span>🧭 用方向鍵或按鈕移動 Charisse！</span>';
-            renderGrid();
+            welcomeOverlay.classList.add('show');
+            welcomeYesBtn.addEventListener('click', function() {
+                welcomeOverlay.classList.remove('show');
+                showRhetoricQuestion(0);
+            });
+            welcomeNoBtn.addEventListener('click', function() {
+                alert('那我們再等等吧～ 準備好了再來！');
+                welcomeOverlay.classList.remove('show');
+                setTimeout(() => welcomeOverlay.classList.add('show'), 300);
+            });
+
+            rhetoricOptions.addEventListener('click', function(e) {
+                const btn = e.target.closest('button');
+                if (!btn || btn.disabled) return;
+                handleRhetoricAnswer(btn.dataset.answer);
+            });
+
+            colorPicker.addEventListener('input', updateColorPreview);
+            colorConfirmBtn.addEventListener('click', confirmColor);
+
+            readyGoBtn.addEventListener('click', function() {
+                readyOverlay.classList.remove('show');
+                buildGrid();
+                generateObstaclesAndAnimals();
+                playerRow = 0; playerCol = 0;
+                currentLevel = 0;
+                steps = 0;
+                stepDisplay.textContent = '0';
+                levelDisplay.textContent = `第 1 / ${animals.length} 關`;
+                gameOver = false; isAnswering = false;
+                renderBoard();
+                feedbackEl.textContent = '去救小動物吧！';
+            });
+
+            unitOptions.addEventListener('click', function(e) {
+                const btn = e.target.closest('button');
+                if (!btn || btn.disabled) return;
+                handleUnitAnswer(btn.dataset.answer);
+            });
+            unitCloseBtn.addEventListener('click', closeUnitQuestion);
 
             document.querySelectorAll('.dir-btn').forEach(btn => {
-                btn.addEventListener('click', function(e) {
+                btn.addEventListener('click', function() {
                     const dir = this.dataset.dir;
                     movePlayer(dir);
                 });
-                btn.addEventListener('touchstart', function(e) {
-                }, { passive: true });
             });
 
-            document.getElementById('resetBtn').addEventListener('click', resetGame);
-            document.getElementById('playAgainBtn').addEventListener('click', resetGame);
-            window.addEventListener('keydown', handleKeydown);
-
-            victoryOverlay.addEventListener('click', function(e) {
-                if (e.target === victoryOverlay) {
-                }
+            window.addEventListener('keydown', function(e) {
+                const key = e.key;
+                let dir = null;
+                if (key === 'ArrowUp') dir = 'north';
+                else if (key === 'ArrowDown') dir = 'south';
+                else if (key === 'ArrowLeft') dir = 'west';
+                else if (key === 'ArrowRight') dir = 'east';
+                else return;
+                e.preventDefault();
+                if (dir) movePlayer(dir);
             });
+
+            resetBtn.addEventListener('click', resetFull);
+            playAgainBtn.addEventListener('click', resetFull);
         }
 
-        init();
+        window.onload = init;
     })();
 </script>
 </body>
